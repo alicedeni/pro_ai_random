@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рандомайзер</title>
+  <style>
+    /* Локальные шрифты из папки fonts */
+    @font-face {
+      font-family: 'IngoStem';
+      src: url('fonts/IngoStem-Light.otf') format('opentype');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'IngoStem';
+      src: url('fonts/IngoStem-Regular.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'IngoStem';
+      src: url('fonts/IngoStem-Medium.otf') format('opentype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'IngoStem';
+      src: url('fonts/IngoStem-Bold.otf') format('opentype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --bg-dark: #0a0c14;
+      --bg-mid: #12162a;
+      --bg-card: rgba(24, 28, 48, 0.85);
+      --accent: #5ddfff;
+      --accent-dim: #3ab8d9;
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      height: 100vh;
+      font-family: 'IngoStem', sans-serif;
+      background: linear-gradient(135deg, #3f62cb 0%, #1a1f2b 50%, #3f62cb 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .title {
+      font-family: 'IngoStem', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin-bottom: 2.5rem;
+      color: var(--text);
+    }
+
+    .inputs-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .input-wrap {
+      flex: 1;
+    }
+
+    .input-wrap label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      font-family: 'IngoStem', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-wrap input::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--accent-dim);
+      box-shadow: 0 0 0 2px rgba(93, 223, 255, 0.15);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      font-family: 'IngoStem', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: rgba(36, 42, 70, 0.95);
+      border-color: var(--accent-dim);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result-block {
+      margin-top: 2.5rem;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .result-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .result-value {
+      font-family: 'IngoStem', sans-serif;
+      font-size: clamp(4.5rem, 15vw, 7.5rem);
+      font-weight: 700;
+      color: #b7eff8;
+      text-shadow: 0 0 40px rgba(183, 239, 248, 0.35);
+      line-height: 1.1;
+      min-height: 1.2em;
+    }
+
+    .error {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #ff6b6b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">Случайное число</h1>
+
+    <div class="inputs-row">
+      <div class="input-wrap">
+        <label for="min">От</label>
+        <input type="text" id="min" inputmode="numeric" placeholder="1" autocomplete="off">
+      </div>
+      <div class="input-wrap">
+        <label for="max">До</label>
+        <input type="text" id="max" inputmode="numeric" placeholder="100" autocomplete="off">
+      </div>
+    </div>
+
+    <button type="button" class="btn" id="btn">Сгенерировать</button>
+
+    <div class="result-block">
+      <div class="result-label">Результат</div>
+      <div class="result-value empty" id="result" aria-live="polite">—</div>
+      <div class="error" id="error" role="alert" hidden></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const minInput = document.getElementById('min');
+      const maxInput = document.getElementById('max');
+      const btn = document.getElementById('btn');
+      const resultEl = document.getElementById('result');
+      const errorEl = document.getElementById('error');
+
+      /** @type {number[]} оставшиеся числа текущего диапазона в сессии */
+      let pool = [];
+      /** @type {{ min: number, max: number } | null} */
+      let currentRange = null;
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+      }
+
+      function clearError() {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+
+      function parseNum(val) {
+        const s = String(val).trim().replace(/\s/g, '');
+        if (s === '' || !/^-?\d+$/.test(s)) return null;
+        const n = parseInt(s, 10);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function getRange() {
+        const min = parseNum(minInput.value);
+        const max = parseNum(maxInput.value);
+        if (min === null || max === null) return null;
+        const lo = Math.min(min, max);
+        const hi = Math.max(min, max);
+        return { min: lo, max: hi };
+      }
+
+      function buildPool(range) {
+        const size = range.max - range.min + 1;
+        if (size > 100000) return null; // ограничение
+        const arr = [];
+        for (let i = range.min; i <= range.max; i++) arr.push(i);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function sameRange(a, b) {
+        return a && b && a.min === b.min && a.max === b.max;
+      }
+
+      function draw() {
+        clearError();
+        const range = getRange();
+        if (!range) {
+          showError('Введите два целых числа (от и до).');
+          return;
+        }
+
+        const size = range.max - range.min + 1;
+        if (size > 100000) {
+          showError('Диапазон слишком большой (максимум 100 000 чисел).');
+          return;
+        }
+
+        if (!sameRange(range, currentRange)) {
+          currentRange = range;
+          pool = buildPool(range);
+        }
+
+        if (pool.length === 0) {
+          pool = buildPool(range);
+        }
+
+        const index = Math.floor(Math.random() * pool.length);
+        const value = pool[index];
+        pool.splice(index, 1);
+
+        resultEl.textContent = value;
+        resultEl.classList.remove('empty');
+      }
+
+      btn.addEventListener('click', draw);
+
+      minInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') maxInput.focus();
+      });
+      maxInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') draw();
+      });
+    })();
+  </script>
+</body>
+</html>
